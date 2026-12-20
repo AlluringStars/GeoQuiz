@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 data class Question( //класс для хранения данных
     val text: String,
@@ -81,24 +83,31 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
     )
     var currentIndex by remember { mutableIntStateOf(0) } //индекс текущего вопроса
     var isAnswered by remember { mutableStateOf(false) } //переменная, ответил ли юзер на текущ. вопрос
+    var correctAnswers by remember { mutableIntStateOf(0) } //кол-во правильных ответов
+    var showResult by remember { mutableStateOf(false) } //нужно ли шоу окно результатов
     val currentQuestion = questions[currentIndex] //переменная, хранит текст текущего вопроса и ответ
     val isQuizFinished = //тру, иф юзер на ласт вопросе и уже ответил на него
         currentIndex == questions.lastIndex && isAnswered
     val context = LocalContext.current //всплывающие сообщения андроид
 
     fun checkAnswer(userAnswer: Boolean) {
-        if (isAnswered) return //иф юзер ответил, функц прекращает выполнение
+        if (isAnswered) return
         val message = if (userAnswer == currentQuestion.answer) {
+            correctAnswers++ //подсчет правильных ответов
             "Correct!"
         } else {
             "Incorrect!"
         }
         isAnswered = true
-        Toast.makeText(
-            context,
-            message,
-            Toast.LENGTH_SHORT
-        ).show()
+        if (currentIndex == questions.lastIndex) {
+            showResult = true //иф ответ на ласт вопрос, отображение финального окна
+        } else {
+            Toast.makeText(
+                context,
+                message,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     Column(
@@ -180,6 +189,36 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+    if (showResult) { //!!!!результаты
+        AlertDialog(
+            onDismissRequest = {
+                showResult = false
+            },
+            title = {
+                Text(text = "Quiz completed!")
+            },
+            text = {
+                Text(
+                    text = "Correct answers: $correctAnswers out of ${questions.size}"
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResult = false
+                    }
+                ) {
+                    Text(
+                        text = "OK",
+                        color = Color(0xFF6200EE)
+                    )
+                }
+            },
+            containerColor = Color.White,
+            titleContentColor = Color.Black,
+            textContentColor = Color.Black
+        )
     }
 }
 
