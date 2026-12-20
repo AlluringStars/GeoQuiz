@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 data class Question( //класс для хранения данных
     val text: String,
@@ -77,8 +79,21 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         Question("Lake Baikal is the world's oldest and deepest freshwater lake.", true)
     )
     var currentIndex by remember { mutableIntStateOf(0) } //индекс текущего вопроса
-
     val currentQuestion = questions[currentIndex] //переменная, хранит текст текущего вопроса и ответ
+    val context = LocalContext.current //всплывающие сообщения андроид
+
+    fun checkAnswer(userAnswer: Boolean) {
+        val message = if (userAnswer == currentQuestion.answer) {
+            "Correct!"
+        } else {
+            "Incorrect!"
+        }
+        Toast.makeText( //сообщение
+            context,
+            message,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -101,7 +116,9 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         ) {
             //!!!!!!кнопки
             Button(
-                onClick = {},
+                onClick = {
+                    checkAnswer(true)
+                },
                 shape = RoundedCornerShape(4.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF6200EE),
@@ -111,7 +128,9 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
                 Text(text = "TRUE")
             }
             Button(
-                onClick = {},
+                onClick = {
+                    checkAnswer(false)
+                },
                 shape = RoundedCornerShape(4.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF6200EE),
