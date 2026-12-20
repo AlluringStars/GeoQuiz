@@ -121,9 +121,14 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
                 Text(text = "FALSE")
             }
         }
+        //!!!!!кнопка дальше, +1 к индексу вопроса
         Spacer(modifier = Modifier.height(16.dp))
         Button(
-            onClick = {},
+            onClick = {
+                if (currentIndex < questions.lastIndex) {
+                    currentIndex++
+                }
+            },
             modifier = Modifier.align(Alignment.End), //внутри колумн, но справа
             shape = RoundedCornerShape(4.dp),
             colors = ButtonDefaults.buttonColors(
