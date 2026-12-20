@@ -22,6 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +74,52 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
             color = Color(0xFF757575),
             textAlign = TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            //!!!!!!кнопки
+            Button(
+                onClick = {},
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6200EE),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(text = "TRUE")
+            }
+            Button(
+                onClick = {},
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6200EE),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(text = "FALSE")
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = {},
+            modifier = Modifier.align(Alignment.End), //внутри колумн, но справа
+            shape = RoundedCornerShape(4.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF6200EE),
+                contentColor = Color.White
+            )
+        ) {
+            Text(text = "NEXT")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "❯",
+                fontSize = 18.sp,
+                color = Color(0xFFBDBDBD)
+            )
+        }
     }
 }
 
