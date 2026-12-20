@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateOf
 
 data class Question( //класс для хранения данных
     val text: String,
@@ -79,21 +80,27 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         Question("Lake Baikal is the world's oldest and deepest freshwater lake.", true)
     )
     var currentIndex by remember { mutableIntStateOf(0) } //индекс текущего вопроса
+    var isAnswered by remember { mutableStateOf(false) } //переменная, ответил ли юзер на текущ. вопрос
     val currentQuestion = questions[currentIndex] //переменная, хранит текст текущего вопроса и ответ
+    val isQuizFinished = //тру, иф юзер на ласт вопросе и уже ответил на него
+        currentIndex == questions.lastIndex && isAnswered
     val context = LocalContext.current //всплывающие сообщения андроид
 
     fun checkAnswer(userAnswer: Boolean) {
+        if (isAnswered) return //иф юзер ответил, функц прекращает выполнение
         val message = if (userAnswer == currentQuestion.answer) {
             "Correct!"
         } else {
             "Incorrect!"
         }
-        Toast.makeText( //сообщение
+        isAnswered = true
+        Toast.makeText(
             context,
             message,
             Toast.LENGTH_SHORT
         ).show()
     }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -110,58 +117,68 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            //!!!!!!кнопки
-            Button(
-                onClick = {
-                    checkAnswer(true)
-                },
-                shape = RoundedCornerShape(4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6200EE),
-                    contentColor = Color.White
-                )
+        if (!isAnswered) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "TRUE")
-            }
-            Button(
-                onClick = {
-                    checkAnswer(false)
-                },
-                shape = RoundedCornerShape(4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6200EE),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(text = "FALSE")
-            }
-        }
-        //!!!!!кнопка дальше, +1 к индексу вопроса
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = {
-                if (currentIndex < questions.lastIndex) {
-                    currentIndex++
+                //!!!!!!кнопки
+                Button(
+                    onClick = {
+                        checkAnswer(true)
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF6200EE),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(text = "TRUE")
                 }
-            },
-            modifier = Modifier.align(Alignment.End), //внутри колумн, но справа
-            shape = RoundedCornerShape(4.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF6200EE),
-                contentColor = Color.White
-            )
-        ) {
-            Text(text = "NEXT")
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "❯",
-                fontSize = 18.sp,
-                color = Color(0xFFBDBDBD)
-            )
+                Button(
+                    onClick = {
+                        checkAnswer(false)
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF6200EE),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(text = "FALSE")
+                }
+            }
+        } else {
+            Spacer(modifier = Modifier.height(48.dp))
+        }
+//!!!!!кнопка дальше, +1 к индексу вопроса
+        Spacer(modifier = Modifier.height(16.dp))
+        if (!isQuizFinished) { //скрыть кнопку афтер завершения теста
+            Button(
+                onClick = {
+                    if (isAnswered && currentIndex < questions.lastIndex) {
+                        currentIndex++ //следующий вопрос
+                        isAnswered = false //вернуть кнопки для ответа на нью вопрос
+                    }
+                },
+                enabled = isAnswered && currentIndex < questions.lastIndex, //доступность кнопки
+                modifier = Modifier.align(Alignment.End),
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6200EE),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(text = "NEXT")
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = "❯",
+                    fontSize = 18.sp,
+                    color = Color(0xFFBDBDBD)
+                )
+            }
         }
     }
 }
