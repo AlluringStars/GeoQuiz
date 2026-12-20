@@ -25,7 +25,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
+data class Question( //класс для хранения данных
+    val text: String,
+    val answer: Boolean
+)
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +68,17 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
+    val questions = listOf(
+        Question("Canberra is the capital of Australia.", true),
+        Question("The Pacific Ocean is larger than the Atlantic Ocean.", true),
+        Question("The Suez Canal connects the Red Sea and the Indian Ocean.", false),
+        Question("The source of the Nile River is in Egypt.", false),
+        Question("The Amazon River is the longest river in the Americas.", true),
+        Question("Lake Baikal is the world's oldest and deepest freshwater lake.", true)
+    )
+    var currentIndex by remember { mutableIntStateOf(0) } //индекс текущего вопроса
+
+    val currentQuestion = questions[currentIndex] //переменная, хранит текст текущего вопроса и ответ
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -69,7 +88,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Top
     ) {
         Text(
-            text = "Canberra is the capital of Australia.",
+            text = currentQuestion.text,
             fontSize = 16.sp,
             color = Color(0xFF757575),
             textAlign = TextAlign.Center
